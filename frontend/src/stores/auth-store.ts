@@ -1,0 +1,46 @@
+import type { User } from "@/types/users";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+type AuthState = {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  register: (data: { user: User; token: string }) => void;
+  login: (data: { user: User; token: string }) => void;
+  logout: () => void;
+};
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+
+      register: ({ user, token }) =>
+        set({
+          user,
+          token,
+          isAuthenticated: true,
+        }),
+
+      login: ({ user, token }) =>
+        set({
+          user,
+          token,
+          isAuthenticated: true,
+        }),
+
+      logout: () =>
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        }),
+    }),
+    {
+      name: "auth-storage", // <== LocalStorage key
+    }
+  )
+);
